@@ -37,58 +37,35 @@ Everyone tracks expenses for about three days before giving up — usually becau
 ## 🖼️ Preview
 
 **CLI Menu**
+
 ![CLI Menu](images/cli_menu.png)
 
 **Sample PDF Report**
+
 ![PDF Report Preview - Page 1](images/report_preview1.png)
 ![PDF Report Preview - Page 2](images/report_preview2.png)
 
 ---
 
 ## 🏗️ Architecture
+
+**Flow:**
+
+```
 User Input (CLI)
-
-       │
-
-       ▼
-
-┌─────────────┐
-
-│   cli.py    │  ← Menu loop, input handling, validation
-
-└──────┬──────┘
-
-       │
-
-       ▼
-
-┌─────────────┐      ┌──────────────┐
-
-│  crud.py    │ ───▶ │    db.py     │  ← SQLite connection + schema
-
-│  (CRUD ops) │      └──────────────┘
-
-└──────┬──────┘
-
-       │
-
-       ▼
-
-┌─────────────────┐      ┌──────────────┐
-
-│  analytics.py   │ ───▶ │  charts.py   │  ← Matplotlib chart generation
-
-│  (SQL queries)  │      └──────┬───────┘
-
-└─────────────────┘             │
-
-                                ▼
-
-┌──────────────┐
-
-│  report.py   │  ← Combines analytics + charts into PDF
-
-└──────────────┘
+        ↓
+    cli.py
+   (Menu loop, input handling, validation)
+        ↓
+    crud.py  ──────→  db.py
+ (CRUD operations)    (SQLite connection + schema)
+        ↓
+  analytics.py  ──────→  charts.py
+ (SQL aggregation)      (Matplotlib chart generation)
+        ↓
+    report.py
+ (Combines analytics + charts into PDF)
+```
 
 ---
 
