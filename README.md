@@ -4,7 +4,7 @@
 
 **A CLI-based expense tracker with SQLite storage, spending analytics, and automated monthly PDF report generation — complete with charts.**
 
-[![Python](https://img.shields.io/badge/Python-3.9+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
+[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
 [![SQLite](https://img.shields.io/badge/SQLite-07405E?style=for-the-badge&logo=sqlite&logoColor=white)](https://sqlite.org)
 [![Matplotlib](https://img.shields.io/badge/Matplotlib-11557C?style=for-the-badge&logo=python&logoColor=white)](https://matplotlib.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
@@ -28,7 +28,7 @@ Everyone tracks expenses for about three days before giving up — usually becau
 | ➕ Add / View / Update / Delete | Full CRUD on expenses via a simple menu-driven CLI |
 | 🗄️ SQLite Storage | Persistent, structured storage — not a CSV that breaks on a stray comma |
 | 📊 Monthly Insights | Category breakdown, percentages, and ASCII bar chart right in the terminal |
-| 📈 Spending Trends | Last 6 months of spending tracked automatically |
+| 📈 Spending Trends | Totals for the last 6 months that have data |
 | 🖼️ Chart Generation | Pie chart, bar chart, and trend line chart via Matplotlib |
 | 📄 PDF Report Export | One-command export of a full monthly report with summary, table, and charts |
 
@@ -53,19 +53,21 @@ Everyone tracks expenses for about three days before giving up — usually becau
 
 ```
 User Input (CLI)
-        ↓
-    cli.py
-   (Menu loop, input handling, validation)
-        ↓
-    crud.py  ──────→  db.py
- (CRUD operations)    (SQLite connection + schema)
-        ↓
-  analytics.py  ──────→  charts.py
- (SQL aggregation)      (Matplotlib chart generation)
-        ↓
-    report.py
- (Combines analytics + charts into PDF)
+        |
+     cli.py        menu loop, input handling
+     |      |
+     |      +--> analytics.py --> charts.py --> report.py
+     |            (SQL aggregation)  (Matplotlib)  (PDF via FPDF2)
+     v                  |
+  crud.py               |
+ (add/view/update/      |
+  delete)               |
+     |                  |
+     +------> db.py <---+
+              (SQLite connection + schema)
 ```
+
+`analytics.py` queries the database directly; it does not go through `crud.py`.
 
 ---
 
@@ -156,17 +158,30 @@ SMART EXPENSE TRACKER
 
 | Layer | Technology |
 |-------|-----------|
-| Language | Python 3.9+ |
+| Language | Python 3.10+ |
 | Database | SQLite (`sqlite3` stdlib) |
 | Charts | Matplotlib |
 | PDF Generation | FPDF2 |
 
 ---
 
+## ⚠️ Known Limitations
+
+This is a learning project. These are the issues I know about:
+
+- **Input validation is incomplete.** Dates are not validated (`2026-13-45` is stored), so rows with malformed dates are left out of monthly totals. `nan` as an amount crashes the CLI, and `inf` is accepted. Updating an expense skips the checks that adding one has, so an amount can be changed to a negative number.
+- **Category names are case-sensitive**, so `Food` and `food` are reported as separate categories.
+- **Monthly queries use `LIKE` on the date column, which scans the whole table** instead of using the date index. This is fine for personal-scale data.
+- **Insights and PDF export always use the current month**, and the trend shows the latest months that have data, not a calendar window.
+- **PDF export fails on non-Latin category names** (for example Urdu), because it uses the built-in Helvetica font.
+- **There are no automated tests.**
+
+---
+
 ## 🗺️ Roadmap
 
 - [x] Full CRUD via CLI
-- [x] SQLite storage with indexed queries
+- [x] SQLite storage
 - [x] Monthly analytics and category breakdown
 - [x] Chart generation (pie, bar, trend)
 - [x] PDF report export
@@ -187,7 +202,7 @@ Pull requests are welcome. For major changes, open an issue first to discuss wha
 
 **Syed Ibrahim Ahmed**
 [![GitHub](https://img.shields.io/badge/GitHub-syedibrahimdev-181717?style=flat&logo=github)](https://github.com/syedibrahimdev)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0077B5?style=flat&logo=linkedin)](linkedin.com/in/syed-ibrahim-ahmed/)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0077B5?style=flat&logo=linkedin)](https://linkedin.com/in/syed-ibrahim-ahmed)
 
 ---
 
